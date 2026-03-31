@@ -219,9 +219,4 @@ Cyber_Center_Management_System/
   - Tìm "Món ăn bán chạy nhất" (Top Selling).
 - Quản lý kho: Nhập thêm số lượng cho products.
 
-### 5. Luồng xử lý kỹ thuật (Technical Logic - Để lấy điểm 10)
-- Validation Layer: Mọi input từ bàn phím đều đi qua một lớp kiểm tra. Nếu nhập sai, dùng while bắt nhập lại, không để App văng lỗi.
-- Exception Handling: * Dùng Custom Exception (ví dụ: BalanceInsufficientException) để ném lỗi từ lớp Service ra View.
-  - View sẽ catch lỗi này và in thông báo màu đỏ (ANSI Red) cho khách hàng.
-- Data Consistency: Luôn sử dụng Transaction khi một hành động ảnh hưởng đến >= 2 bảng (Ví dụ: Đặt món ảnh hưởng đến orders, products và users).
 
