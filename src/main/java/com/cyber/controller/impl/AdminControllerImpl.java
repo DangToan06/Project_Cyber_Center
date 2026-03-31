@@ -100,6 +100,16 @@ public class AdminControllerImpl implements AdminController {
                         String newConf = scanner.nextLine();
                         if(!newConf.isEmpty()) oldPC.setConfiguration(newConf);
 
+                        System.out.print("Cập nhật trạng thái (AVAILABLE/IN_USE/MAINTENANCE/BOOKED) (Enter để giữ cũ): ");
+                        String newStatus = scanner.nextLine().trim().toUpperCase();
+                        if(!newStatus.isEmpty()) {
+                            try {
+                                oldPC.setStatus(com.cyber.enums.StatusPC.valueOf(newStatus));
+                            } catch (IllegalArgumentException e) {
+                                System.out.println(ColorConsole.RED + "Trạng thái không hợp lệ, giữ nguyên trạng thái cũ!" + ColorConsole.RESET);
+                            }
+                        }
+
                         pcService.updatePc(oldPC);
                         System.out.println(ColorConsole.GREEN + "(✓) Cập nhật thành công!" + ColorConsole.RESET);
                         break;

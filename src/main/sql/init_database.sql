@@ -83,6 +83,67 @@ CREATE TABLE transactions (
 
 INSERT INTO pc_zones
 VALUES
-    (1, 'Standard', '5.00'),
-    (2, 'VIP', '10.00'),
-    (3, 'Stream', '15.00');
+    (1, 'Standard', '5000.00'),
+    (2, 'VIP', '10000.00'),
+    (3, 'Stream', '15000.00');
+
+-- Tạo stored procedure để xử lý đặt máy
+DELIMITER //
+
+CREATE PROCEDURE sp_create_booking(
+    IN p_user_id INT,
+    IN p_pc_id INT,
+    IN p_hours INT,
+    IN p_total_fee DECIMAL(10, 2),
+    OUT p_status_code INT -- 0: Thành công, 1: Máy không trống, 2: Không đủ tiền, 3: Lỗi khác
+)
+BEGIN
+    -- Khai báo biến kiểm tra
+    DECLARE v_current_balance DECIMAL(10, 2);
+    DECLARE v_pc_status VARCHAR(20);
+
+    -- Khai báo trình xử lý lỗi: Nếu có lỗi SQL, thực hiện Rollback
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        BEGIN
+            ROLLBACK;
+            SET p_status_code = 3;
+        END;
+
+    START TRANSACTION;
+
+    -- 1. Kiểm tra trạng thái máy (Dùng FOR UPDATE để lock dòng này, tránh tranh chấp)
+    SELECT status INTO v_pc_status FROM pcs WHERE pc_id = p_pc_id FOR UPDATE;
+
+    IF v_pc_status != 'AVAILABLE' THEN
+        SET p_status_code = 1;
+        ROLLBACK;
+    ELSE
+        -- 2. Kiểm tra số dư tài khoản
+        SELECT balance INTO v_current_balance FROM users WHERE user_id = p_user_id FOR UPDATE;
+
+        IF v_current_balance < p_total_fee THEN
+            SET p_status_code = 2;
+            ROLLBACK;
+        ELSE
+            -- 3. Cập nhật trạng thái máy
+            UPDATE pcs SET status = 'BOOKED' WHERE pc_id = p_pc_id;
+
+            -- 4. Trừ tiền người dùng
+            UPDATE users SET balance = balance - p_total_fee WHERE user_id = p_user_id;
+
+            -- 5. Thêm bản ghi vào bảng bookings
+            INSERT INTO bookings (customer_id, pc_id, start_time, expected_end_time, status, total_fee)
+            VALUES (p_user_id, p_pc_id, NOW(), DATE_ADD(NOW(), INTERVAL p_hours HOUR), 'PENDING', p_total_fee);
+
+            -- 6. Ghi log giao dịch
+            INSERT INTO transactions (user_id, amount, transaction_type, description, created_at)
+            VALUES (p_user_id, p_total_fee, 'PAYMENT', CONCAT('Đặt máy PC ID: ', p_pc_id), NOW());
+
+            -- Hoàn tất thành công
+            COMMIT;
+            SET p_status_code = 0;
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;

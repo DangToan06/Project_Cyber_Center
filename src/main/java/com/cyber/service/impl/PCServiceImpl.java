@@ -2,6 +2,7 @@ package com.cyber.service.impl;
 
 import com.cyber.dao.PCDAO;
 import com.cyber.dao.impl.PCDAOImpl;
+import com.cyber.dto.PcZonesDTO;
 import com.cyber.enums.StatusPC;
 import com.cyber.model.PC;
 import com.cyber.service.PCService;
@@ -17,7 +18,7 @@ public class PCServiceImpl implements PCService {
     }
 
     @Override
-    public List<PC> getAvailablePCs() {
+    public List<PcZonesDTO> getAvailablePCs() {
         return pcDAO.findAvailable();
     }
 

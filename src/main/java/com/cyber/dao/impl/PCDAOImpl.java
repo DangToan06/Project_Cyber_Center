@@ -1,10 +1,12 @@
 package com.cyber.dao.impl;
 
 import com.cyber.dao.PCDAO;
+import com.cyber.dto.PcZonesDTO;
 import com.cyber.enums.StatusPC;
 import com.cyber.model.PC;
 import com.cyber.util.DBConnection;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -46,8 +48,31 @@ public class PCDAOImpl implements PCDAO {
     }
 
     @Override
-    public List<PC> findAvailable() {
-        return List.of();
+    public List<PcZonesDTO> findAvailable() {
+        List<PcZonesDTO> list = new ArrayList<>();
+        String sql = "SELECT p.*, z.zone_name, z.price_per_hour FROM pcs p " +
+                "JOIN pc_zones z ON p.zone_id = z.zone_id WHERE p.status = 'AVAILABLE'";
+
+        try(Connection conn = DBConnection.getInstance().getConnection();
+        PreparedStatement pstmt = conn.prepareStatement(sql);){
+
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                PcZonesDTO dto = new PcZonesDTO();
+                dto.setId(rs.getInt("pc_id"));
+                dto.setPc_name(rs.getString("pc_name"));
+                dto.setStatus(StatusPC.valueOf(rs.getString("status")));
+                dto.setZone_name(rs.getString("zone_name"));
+                dto.setPrice_per_hour(BigDecimal.valueOf(rs.getDouble("price_per_hour")));
+                list.add(dto);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return list;
     }
 
     @Override

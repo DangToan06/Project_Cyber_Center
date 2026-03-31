@@ -105,7 +105,18 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
-    public boolean updateBalance(int userId, double newBalance) {
+    public boolean updateBalance(int userId, double amount) {
+        String sql = "UPDATE users SET balance = balance + ? WHERE user_id = ?";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setBigDecimal(1, BigDecimal.valueOf(amount));
+            pstmt.setInt(2, userId);
+
+            return pstmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return false;
     }
 

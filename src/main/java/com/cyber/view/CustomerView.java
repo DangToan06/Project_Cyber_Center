@@ -1,5 +1,6 @@
 package com.cyber.view;
 
+import com.cyber.dto.PcZonesDTO;
 import com.cyber.model.PC;
 import com.cyber.model.Product;
 import com.cyber.model.User;
@@ -26,7 +27,7 @@ public class CustomerView {
         System.out.print(ColorConsole.GREEN + "Lựa chọn của bạn: " + ColorConsole.RESET);
     }
 
-    public void displayAvailablePCs(List<PC> pcs) {
+    public void displayAvailablePCs(List<PcZonesDTO> pcs) {
         ColorConsole.printHeader("DANH SÁCH MÁY CÒN TRỐNG");
         System.out.printf(ColorConsole.CYAN + "| %-4s | %-15s | %-12s | %-12s |\n" + ColorConsole.RESET,
                 "ID", "Tên Máy", "Khu Vực", "Giá/Giờ");
@@ -35,9 +36,9 @@ public class CustomerView {
         if (pcs.isEmpty()) {
             System.out.println(ColorConsole.RED + "      Hiện tại không còn máy nào trống! Vui lòng đợi." + ColorConsole.RESET);
         } else {
-            for (PC pc : pcs) {
+            for (PcZonesDTO pc : pcs) {
                 System.out.printf("| %-4d | %-15s | %-12s | %-12s |\n",
-                        pc.getPcId(), pc.getPcName(), pc.getZoneId(), String.format("12.0")); // chỉnh lại là: pc.getZoneName(), String.format("%,.0f", pc.getPricePerHour())
+                        pc.getId(), pc.getPc_name(), pc.getZone_name(), String.format("%,.0f", pc.getPrice_per_hour()));
             }
         }
         System.out.println("-------------------------------------------------------------");
