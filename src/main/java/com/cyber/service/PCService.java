@@ -12,4 +12,5 @@ public interface PCService {
     boolean updatePc(PC pc);
     boolean deletePC(int id) throws Exception;
     PC getPCById(int id) throws Exception;
+    boolean toggleMaintenance(int pcId);
 }

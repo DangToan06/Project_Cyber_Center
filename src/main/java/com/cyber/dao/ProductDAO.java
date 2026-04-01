@@ -10,4 +10,5 @@ public interface ProductDAO {
     boolean save(Product p);
     boolean update(Product p);
     boolean delete(int id);
+    boolean orderProduct(int customerId, int productId, int quantity, double totalPrice);
 }

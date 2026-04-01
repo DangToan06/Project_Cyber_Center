@@ -2,6 +2,7 @@ package com.cyber.view;
 
 import com.cyber.model.PC;
 import com.cyber.model.Product;
+import com.cyber.model.User;
 import com.cyber.util.ColorConsole;
 
 import java.util.List;
@@ -59,6 +60,29 @@ public class AdminView {
         }
         System.out.println("---------------------------------------------------------------");
         System.out.println(" [1] Thêm món mới | [2] Nhập thêm kho | [3] Xóa món | [0] Quay lại");
+        System.out.print(ColorConsole.GREEN + "Chọn thao tác: " + ColorConsole.RESET);
+    }
+
+    public void showAccountManagement(List<User> users) {
+        ColorConsole.printHeader("QUẢN LÝ TÀI KHOẢN HỆ THỐNG");
+        System.out.printf(ColorConsole.BLUE + "| %-4s | %-15s | %-20s | %-15s | %-10s | %-12s |\n" + ColorConsole.RESET,
+                "ID", "Username", "Họ Tên", "Số Điện Thoại", "Vai Trò", "Số Dư");
+        System.out.println("---------------------------------------------------------------------------------------------");
+
+        if (users.isEmpty()) {
+            System.out.println("      (Chưa có tài khoản nào được khởi tạo trong hệ thống)");
+        } else {
+            for (User u : users) {
+                String roleColor = u.getRole().name().equals("ADMIN") ? ColorConsole.RED : (u.getRole().name().equals("STAFF") ? ColorConsole.YELLOW : ColorConsole.CYAN);
+                System.out.printf("| %-4d | %-15s | %-20s | %-15s | " + roleColor + "%-10s" + ColorConsole.RESET + " | %-12s |\n",
+                        u.getUserId(), u.getUsername(), u.getFullName(), 
+                        (u.getPhone() != null ? u.getPhone() : "N/A"), 
+                        u.getRole().name(), 
+                        String.format("%,.0f", u.getBalance()));
+            }
+        }
+        System.out.println("---------------------------------------------------------------------------------------------");
+        System.out.println(" [1] Thêm tài khoản | [2] Cập nhật thông tin | [3] Xóa tài khoản | [0] Quay lại");
         System.out.print(ColorConsole.GREEN + "Chọn thao tác: " + ColorConsole.RESET);
     }
 

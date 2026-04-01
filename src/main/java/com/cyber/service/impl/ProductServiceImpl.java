@@ -48,4 +48,11 @@ public class ProductServiceImpl implements ProductService {
         if (p.getPrice() < 0) throw new Exception("Giá bán không được âm!");
         if (p.getStockQuantity() < 0) throw new Exception("Số lượng tồn kho không được âm!");
     }
+
+    @Override
+    public boolean orderProduct(int customerId, int productId, int quantity, double totalPrice) throws Exception {
+        if (quantity <= 0) throw new Exception("Số lượng không hợp lệ!");
+        if (totalPrice < 0) throw new Exception("Tổng số tiền không hợp lệ!");
+        return productDAO.orderProduct(customerId, productId, quantity, totalPrice);
+    }
 }

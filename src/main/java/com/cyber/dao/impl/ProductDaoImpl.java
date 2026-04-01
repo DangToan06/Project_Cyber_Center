@@ -5,10 +5,7 @@ import com.cyber.enums.Category;
 import com.cyber.model.Product;
 import com.cyber.util.DBConnection;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,4 +126,34 @@ public class ProductDaoImpl implements ProductDAO {
         }
     }
 
+    @Override
+    public boolean orderProduct(int customerId, int productId, int quantity, double totalPrice) {
+        String sql = "{CALL sp_create_order(?, ?, ?, ?, ?)}";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             CallableStatement cstmt = conn.prepareCall(sql)) {
+            
+            cstmt.setInt(1, customerId);
+            cstmt.setInt(2, productId);
+            cstmt.setInt(3, quantity);
+            cstmt.setDouble(4, totalPrice);
+            cstmt.registerOutParameter(5, java.sql.Types.INTEGER);
+
+            cstmt.execute();
+
+            int statusCode = cstmt.getInt(5);
+            if (statusCode == 0) {
+                return true;
+            } else if (statusCode == 1) {
+                System.out.println(com.cyber.util.ColorConsole.RED + "Số lượng món ăn/nước uống này trong kho không đủ!" + com.cyber.util.ColorConsole.RESET);
+            } else if (statusCode == 2) {
+                System.out.println(com.cyber.util.ColorConsole.RED + "Số dư không đủ! Vui lòng nạp thêm tiền." + com.cyber.util.ColorConsole.RESET);
+            } else {
+                System.out.println(com.cyber.util.ColorConsole.RED + "Lỗi hệ thống khi đặt món!" + com.cyber.util.ColorConsole.RESET);
+            }
+        } catch (SQLException e) {
+            System.err.println("Database error during orderProduct: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
 }

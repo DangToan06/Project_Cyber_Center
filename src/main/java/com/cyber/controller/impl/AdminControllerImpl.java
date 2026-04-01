@@ -11,6 +11,10 @@ import com.cyber.service.ProductService;
 import com.cyber.service.impl.AuthServiceImpl;
 import com.cyber.service.impl.PCServiceImpl;
 import com.cyber.service.impl.ProductServiceImpl;
+import com.cyber.service.UserService;
+import com.cyber.service.impl.UserServiceImpl;
+import com.cyber.dao.TransactionDAO;
+import com.cyber.dao.impl.TransactionDAOImpl;
 import com.cyber.util.ColorConsole;
 import com.cyber.util.InputInteger;
 import com.cyber.view.AdminView;
@@ -23,6 +27,8 @@ public class AdminControllerImpl implements AdminController {
     AdminView adminView = new AdminView();
     PCService pcService = new PCServiceImpl();
     ProductService productService = new ProductServiceImpl();
+    UserService userService = new UserServiceImpl();
+    TransactionDAO transactionDAO = new TransactionDAOImpl();
 
     @Override
     public void handleWorkspace(User admin) {
@@ -213,11 +219,106 @@ public class AdminControllerImpl implements AdminController {
 
     @Override
     public void handleAccountManagement() {
+        boolean back = false;
+        while (!back) {
+            List<User> users = userService.getAllUsers();
+            adminView.showAccountManagement(users);
 
+            String action = scanner.nextLine();
+
+            try {
+                switch (action) {
+                    case "1":
+                        User u = new User();
+                        System.out.print("Tên đăng nhập: "); u.setUsername(scanner.nextLine());
+                        System.out.print("Mật khẩu: "); u.setPasswordHash(scanner.nextLine());
+                        System.out.print("Họ tên: "); u.setFullName(scanner.nextLine());
+                        System.out.print("Số điện thoại: "); u.setPhone(scanner.nextLine());
+                        System.out.print("Vai trò (ADMIN/STAFF/CUSTOMER): "); u.setRole(com.cyber.enums.Role.valueOf(scanner.nextLine().toUpperCase()));
+                        System.out.print("Số dư ban đầu: "); u.setBalance(new java.math.BigDecimal(scanner.nextLine()));
+
+                        if (userService.addUser(u)) {
+                            System.out.println(ColorConsole.GREEN + "(✓) Thêm tài khoản thành công!" + ColorConsole.RESET);
+                        } else {
+                            System.out.println(ColorConsole.RED + "(X) Thêm tài khoản thất bại!" + ColorConsole.RESET);
+                        }
+                        break;
+
+                    case "2":
+                        System.out.print("Nhập ID tài khoản cần sửa: ");
+                        int editId = Integer.parseInt(scanner.nextLine());
+                        User oldU = userService.getUserById(editId);
+                        
+                        if (oldU == null) {
+                            System.out.println(ColorConsole.RED + "Tài khoản không tồn tại!" + ColorConsole.RESET);
+                            break;
+                        }
+
+                        System.out.println(ColorConsole.CYAN + "--- Hiện tại: " + oldU.getUsername() + " | " + oldU.getFullName() + " | " + oldU.getRole() + " ---" + ColorConsole.RESET);
+
+                        System.out.print("Mật khẩu mới (Enter để giữ cũ): ");
+                        String newPw = scanner.nextLine();
+                        if(!newPw.isEmpty()) oldU.setPasswordHash(newPw);
+
+                        System.out.print("Họ tên mới (Enter để giữ cũ): ");
+                        String newName = scanner.nextLine();
+                        if(!newName.isEmpty()) oldU.setFullName(newName);
+                        
+                        System.out.print("SĐT mới (Enter để giữ cũ): ");
+                        String newPhone = scanner.nextLine();
+                        if(!newPhone.isEmpty()) oldU.setPhone(newPhone);
+                        
+                        System.out.print("Vai trò mới (Enter để giữ cũ): ");
+                        String newRole = scanner.nextLine();
+                        if(!newRole.isEmpty()) oldU.setRole(com.cyber.enums.Role.valueOf(newRole.toUpperCase()));
+                        
+                        System.out.print("Số dư mới (Enter để giữ cũ): ");
+                        String newBalance = scanner.nextLine();
+                        if(!newBalance.isEmpty()) oldU.setBalance(new java.math.BigDecimal(newBalance));
+
+                        if (userService.updateUser(oldU)) {
+                            System.out.println(ColorConsole.GREEN + "(✓) Cập nhật tài khoản thành công!" + ColorConsole.RESET);
+                        } else {
+                            System.out.println(ColorConsole.RED + "(X) Cập nhật thất bại!" + ColorConsole.RESET);
+                        }
+                        break;
+
+                    case "3":
+                        System.out.print("Nhập ID tài khoản muốn xóa: ");
+                        int delId = Integer.parseInt(scanner.nextLine());
+                        User uDel = userService.getUserById(delId); 
+
+                        if (uDel == null) {
+                            System.out.println(ColorConsole.RED + "Tài khoản không tồn tại!" + ColorConsole.RESET);
+                            break;
+                        }
+
+                        System.out.print(ColorConsole.RED + "Xác nhận xóa tài khoản '" + uDel.getUsername() + "'? (Y/N): " + ColorConsole.RESET);
+                        if (scanner.nextLine().equalsIgnoreCase("Y")) {
+                            if (userService.deleteUser(delId)) {
+                                System.out.println(ColorConsole.GREEN + "(✓) Đã xóa tài khoản khỏi hệ thống!" + ColorConsole.RESET);
+                            }
+                        } else {
+                            System.out.println(ColorConsole.YELLOW + "Hủy thao tác xóa." + ColorConsole.RESET);
+                        }
+                        break;
+
+                    case "0": back = true; break;
+                }
+            } catch (Exception e) {
+                System.out.println(ColorConsole.RED + "(!) Lỗi dữ liệu nhập: " + e.getMessage() + ColorConsole.RESET);
+            }
+            if(!back) {
+                System.out.println("Nhấn Enter để tiếp tục...");
+                scanner.nextLine();
+            }
+        }
     }
 
     @Override
     public void handleRevenueReport() {
-
+        double totalPC = transactionDAO.getTotalRevenue("Đặt máy");
+        double totalFB = transactionDAO.getTotalRevenue("Đặt đồ ăn");
+        adminView.showRevenueReport(totalPC, totalFB);
     }
 }

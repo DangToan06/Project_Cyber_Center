@@ -11,4 +11,5 @@ public interface ProductService {
     Product getById(int id) throws Exception;
     List<Product> getAll();
     void validateProduct(Product p) throws Exception;
+    boolean orderProduct(int customerId, int productId, int quantity, double totalPrice) throws Exception;
 }

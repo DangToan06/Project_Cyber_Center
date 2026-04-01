@@ -24,25 +24,6 @@ public class AuthView {
         return Integer.parseInt(scanner.nextLine());
     }
 
-//    public void showLoginForm() {
-//        ColorConsole.printHeader("ĐĂNG NHẬP HỆ THỐNG");
-//        System.out.print("Username: ");
-//        String user = scanner.nextLine();
-//        System.out.print("Password: ");
-//        String pass = scanner.nextLine();
-//        System.out.println("----------------------------------------------------------");
-//        System.out.println(ColorConsole.YELLOW + "(X) Đang xác thực..." + ColorConsole.RESET);
-//    }
-//
-//    public void showRegisterForm() {
-//        ColorConsole.printHeader("ĐĂNG KÝ HỆ THỐNG");
-//        System.out.print("Username: ");
-//        String user = scanner.nextLine();
-//        System.out.print("Password: ");
-//        String pass = scanner.nextLine();
-//        System.out.println("----------------------------------------------------------");
-//        System.out.println(ColorConsole.YELLOW + "(X) Đang xác thực..." + ColorConsole.RESET);
-//    }
 }
 
 

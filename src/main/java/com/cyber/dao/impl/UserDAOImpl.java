@@ -86,21 +86,88 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public List<User> findAll() {
-        return List.of();
+        List<User> list = new java.util.ArrayList<>();
+        String sql = "SELECT * FROM users";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getInt("user_id"));
+                user.setUsername(rs.getString("username"));
+                user.setFullName(rs.getString("full_name"));
+                user.setPhone(rs.getString("phone"));
+                user.setBalance(rs.getBigDecimal("balance"));
+                user.setRole(Role.valueOf(rs.getString("role")));
+                list.add(user);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
     }
 
     @Override
     public User findById(int id) {
+        String sql = "SELECT * FROM users WHERE user_id = ?";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getInt("user_id"));
+                user.setUsername(rs.getString("username"));
+                user.setFullName(rs.getString("full_name"));
+                user.setPhone(rs.getString("phone"));
+                user.setBalance(rs.getBigDecimal("balance"));
+                user.setRole(Role.valueOf(rs.getString("role")));
+                return user;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return null;
     }
 
     @Override
     public boolean update(User user) {
+        String sql = "UPDATE users SET full_name=?, phone=?, balance=?, role=? WHERE user_id=?";
+        if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
+            sql = "UPDATE users SET full_name=?, phone=?, balance=?, role=?, password_hash=? WHERE user_id=?";
+        }
+
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, user.getFullName());
+            pstmt.setString(2, user.getPhone());
+            pstmt.setBigDecimal(3, user.getBalance());
+            pstmt.setString(4, user.getRole().name());
+            
+            if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
+                pstmt.setString(5, hashPassword(user.getPasswordHash()));
+                pstmt.setInt(6, user.getUserId());
+            } else {
+                pstmt.setInt(5, user.getUserId());
+            }
+
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return false;
     }
 
     @Override
     public boolean delete(int id) {
+        String sql = "DELETE FROM users WHERE user_id = ?";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println(com.cyber.util.ColorConsole.RED + "Lỗi: Không thể xóa tài khoản này vì đã có lịch sử đơn hàng hoặc nạp thẻ trong hệ thống." + com.cyber.util.ColorConsole.RESET);
+        }
         return false;
     }
 

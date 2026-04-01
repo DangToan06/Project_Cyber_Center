@@ -87,7 +87,7 @@ VALUES
     (2, 'VIP', '10000.00'),
     (3, 'Stream', '15000.00');
 
--- Tạo stored procedure để xử lý đặt máy
+-- Stored procedure để xử lý đặt máy
 DELIMITER //
 
 CREATE PROCEDURE sp_create_booking(
@@ -140,6 +140,72 @@ BEGIN
             VALUES (p_user_id, p_total_fee, 'PAYMENT', CONCAT('Đặt máy PC ID: ', p_pc_id), NOW());
 
             -- Hoàn tất thành công
+            COMMIT;
+            SET p_status_code = 0;
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;
+
+-- Tạo stored procedure để xử lý đặt đồ ăn/uống
+DELIMITER //
+
+CREATE PROCEDURE sp_create_order(
+    IN p_customer_id INT,
+    IN p_product_id INT,
+    IN p_quantity INT,
+    IN p_total_price DECIMAL(10, 2),
+    OUT p_status_code INT -- 0: Thành công, 1: Không đủ số lượng tồn kho, 2: Không đủ tiền, 3: Lỗi khác
+)
+BEGIN
+    DECLARE v_current_balance DECIMAL(10, 2);
+    DECLARE v_current_stock INT;
+    DECLARE v_order_id INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        BEGIN
+            ROLLBACK;
+            SET p_status_code = 3;
+        END;
+
+    START TRANSACTION;
+
+    -- 1. Kiểm tra số lượng tồn kho
+    SELECT stock_quantity INTO v_current_stock FROM products WHERE product_id = p_product_id FOR UPDATE;
+
+    IF v_current_stock < p_quantity THEN
+        SET p_status_code = 1;
+        ROLLBACK;
+    ELSE
+        -- 2. Kiểm tra số dư tài khoản
+        SELECT balance INTO v_current_balance FROM users WHERE user_id = p_customer_id FOR UPDATE;
+
+        IF v_current_balance < p_total_price THEN
+            SET p_status_code = 2;
+            ROLLBACK;
+        ELSE
+            -- 3. Trừ số lượng kho
+            UPDATE products SET stock_quantity = stock_quantity - p_quantity WHERE product_id = p_product_id;
+
+            -- 4. Trừ tiền người dùng
+            UPDATE users SET balance = balance - p_total_price WHERE user_id = p_customer_id;
+
+            -- 5. Thêm bản ghi vào bảng orders
+            INSERT INTO orders (customer_id, order_time, status, total_amount)
+            VALUES (p_customer_id, NOW(), 'PENDING', p_total_price);
+
+            -- Lấy ID của order vừa tạo
+            SET v_order_id = LAST_INSERT_ID();
+
+            -- 6. Thêm bản ghi vào order_details
+            INSERT INTO order_details (order_id, product_id, quantity, unit_price)
+            VALUES (v_order_id, p_product_id, p_quantity, p_total_price / p_quantity);
+
+            -- 7. Ghi log giao dịch
+            INSERT INTO transactions (user_id, amount, transaction_type, description, created_at)
+            VALUES (p_customer_id, p_total_price, 'PAYMENT', CONCAT('Đặt đồ ăn/uống ID: ', p_product_id), NOW());
+
             COMMIT;
             SET p_status_code = 0;
         END IF;

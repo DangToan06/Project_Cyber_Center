@@ -153,4 +153,20 @@ public class PCDAOImpl implements PCDAO {
             return false;
         }
     }
+
+    @Override
+    public boolean toggleMaintenance(int pcId) {
+        String sql = "UPDATE pcs SET status = CASE " +
+                     "WHEN status = 'AVAILABLE' THEN 'MAINTENANCE' " +
+                     "WHEN status = 'MAINTENANCE' THEN 'AVAILABLE' " +
+                     "ELSE status END WHERE pc_id = ?";
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, pcId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 }

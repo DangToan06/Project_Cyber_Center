@@ -56,4 +56,9 @@ public class PCServiceImpl implements PCService {
         if (pc == null) throw new Exception("Lỗi: Không tìm thấy máy có ID: " + id);
         return pc;
     }
+
+    @Override
+    public boolean toggleMaintenance(int pcId) {
+        return pcDAO.toggleMaintenance(pcId);
+    }
 }

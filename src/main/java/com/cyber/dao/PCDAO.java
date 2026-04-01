@@ -12,4 +12,5 @@ public interface PCDAO {
     boolean save(PC pc);
     boolean update(PC pc);
     boolean delete(int id);
+    boolean toggleMaintenance(int pcId);
 }
